@@ -51,3 +51,8 @@ create policy "Allow public read orders" on public.orders
 
 create policy "Allow public insert orders" on public.orders
   for insert with check (true);
+
+-- Grant table privileges to anon and authenticated roles
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.products to anon, authenticated;
+grant select, insert on table public.orders to anon, authenticated;
