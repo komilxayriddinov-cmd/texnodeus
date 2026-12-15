@@ -57,6 +57,7 @@ export default function AdminPanel({
   onBackToStore,
   onLogout,
   formatPrice,
+  supabaseConnected,
 }) {
   const [tab, setTab] = useState("stats"); // 'stats' | 'products' | 'form'
   const [search, setSearch] = useState("");
@@ -208,6 +209,16 @@ export default function AdminPanel({
             <div style={{ fontWeight: 800, fontSize: "16px" }}>Texnodeus</div>
             <div style={{ fontSize: "11.5px", color: "var(--accent)", fontWeight: 700 }}>
               {t.admin.panelTitle}
+            </div>
+            <div
+              style={{
+                fontSize: "10.5px",
+                fontWeight: 700,
+                marginTop: "2px",
+                color: supabaseConnected ? "var(--success)" : "var(--warning)",
+              }}
+            >
+              {supabaseConnected ? "● Supabase Online" : "● Local Mode (.env)"}
             </div>
           </div>
         </div>

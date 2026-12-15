@@ -12,6 +12,12 @@ import {
 } from "lucide-react";
 import { translations } from "./i18n/translations";
 import { products as initialProducts } from "./data/products";
+import {
+  supabase,
+  isSupabaseConfigured,
+  mapRowToProduct,
+  mapProductToRow,
+} from "./lib/supabase";
 import SnowfallCanvas from "./components/SnowfallCanvas";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
@@ -85,6 +91,48 @@ export default function App() {
   const t = translations[lang];
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
+    const loadFromSupabase = async () => {
+      const { data: prodRows, error: prodErr } = await supabase
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!prodErr && prodRows) {
+        if (prodRows.length === 0) {
+          const rowsToSeed = initialProducts.map(mapProductToRow);
+          await supabase.from("products").upsert(rowsToSeed);
+          setProducts(initialProducts);
+        } else {
+          setProducts(prodRows.map(mapRowToProduct));
+        }
+      }
+
+      const { data: ordRows, error: ordErr } = await supabase
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!ordErr && ordRows) {
+        setOrders(
+          ordRows.map((o) => ({
+            id: o.id,
+            customerName: o.customer_name,
+            phone: o.phone,
+            address: o.address,
+            total: Number(o.total),
+            itemsCount: Number(o.items_count),
+            date: o.date,
+          }))
+        );
+      }
+    };
+
+    loadFromSupabase();
+  }, []);
+
+  useEffect(() => {
     localStorage.setItem("texnodeus_products_v1", JSON.stringify(products));
   }, [products]);
 
@@ -114,24 +162,51 @@ export default function App() {
     }
   };
 
-  const handleAddProduct = (newProd) => {
+  const handleAddProduct = async (newProd) => {
     setProducts((prev) => [newProd, ...prev]);
+    if (isSupabaseConfigured) {
+      await supabase.from("products").insert(mapProductToRow(newProd));
+    }
   };
 
-  const handleUpdateProduct = (updatedProd) => {
+  const handleUpdateProduct = async (updatedProd) => {
     setProducts((prev) => prev.map((p) => (p.id === updatedProd.id ? updatedProd : p)));
+    if (isSupabaseConfigured) {
+      await supabase
+        .from("products")
+        .update(mapProductToRow(updatedProd))
+        .eq("id", updatedProd.id);
+    }
   };
 
-  const handleDeleteProduct = (id) => {
+  const handleDeleteProduct = async (id) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
+    if (isSupabaseConfigured) {
+      await supabase.from("products").delete().eq("id", id);
+    }
   };
 
-  const handleResetProducts = () => {
+  const handleResetProducts = async () => {
     setProducts(initialProducts);
+    if (isSupabaseConfigured) {
+      await supabase.from("products").delete().neq("id", "");
+      await supabase.from("products").upsert(initialProducts.map(mapProductToRow));
+    }
   };
 
-  const handleOrderPlaced = (newOrder) => {
+  const handleOrderPlaced = async (newOrder) => {
     setOrders((prev) => [newOrder, ...prev]);
+    if (isSupabaseConfigured) {
+      await supabase.from("orders").insert({
+        id: newOrder.id,
+        customer_name: newOrder.customerName,
+        phone: newOrder.phone,
+        address: newOrder.address,
+        total: newOrder.total,
+        items_count: newOrder.itemsCount,
+        date: newOrder.date,
+      });
+    }
   };
 
   useEffect(() => {
@@ -260,6 +335,7 @@ export default function App() {
         onBackToStore={() => setActivePage("home")}
         onLogout={handleLogout}
         formatPrice={formatPrice}
+        supabaseConnected={isSupabaseConfigured}
       />
     );
   }
