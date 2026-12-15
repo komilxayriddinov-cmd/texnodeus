@@ -10,6 +10,7 @@ export default function CartDrawer({
   onUpdateQty,
   onRemove,
   onClearCart,
+  onOrderPlaced,
   formatPrice,
 }) {
   const [promoInput, setPromoInput] = useState("");
@@ -37,6 +38,17 @@ export default function CartDrawer({
 
   const handleConfirmOrder = (e) => {
     e.preventDefault();
+    if (onOrderPlaced) {
+      onOrderPlaced({
+        id: `ord-${Date.now()}`,
+        customerName: formData.name,
+        phone: formData.phone,
+        address: formData.address,
+        total,
+        itemsCount: cart.reduce((s, i) => s + i.qty, 0),
+        date: new Date().toLocaleDateString(),
+      });
+    }
     setOrderDone(true);
     onClearCart();
   };

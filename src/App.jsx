@@ -11,7 +11,7 @@ import {
   Tag,
 } from "lucide-react";
 import { translations } from "./i18n/translations";
-import { products } from "./data/products";
+import { products as initialProducts } from "./data/products";
 import SnowfallCanvas from "./components/SnowfallCanvas";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
@@ -19,6 +19,8 @@ import CategoriesBar from "./components/CategoriesBar";
 import ProductCard from "./components/ProductCard";
 import ProductModal from "./components/ProductModal";
 import CartDrawer from "./components/CartDrawer";
+import AuthModal from "./components/AuthModal";
+import AdminPanel from "./components/AdminPanel";
 import Footer from "./components/Footer";
 
 const BENEFIT_ICONS = [ShieldCheck, Truck, CreditCard, Headphones];
@@ -45,6 +47,35 @@ export default function App() {
   const [calcAmount, setCalcAmount] = useState(12000000);
   const [calcMonths, setCalcMonths] = useState(12);
 
+  const [products, setProducts] = useState(() => {
+    try {
+      const saved = localStorage.getItem("texnodeus_products_v1");
+      return saved ? JSON.parse(saved) : initialProducts;
+    } catch {
+      return initialProducts;
+    }
+  });
+
+  const [orders, setOrders] = useState(() => {
+    try {
+      const saved = localStorage.getItem("texnodeus_orders_v1");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem("texnodeus_session_v1");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [authOpen, setAuthOpen] = useState(false);
+
   const [favorites, setFavorites] = useState(["iphone-16-pro-max", "macbook-pro-14", "lg-instaview-fridge"]);
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -52,6 +83,56 @@ export default function App() {
 
   const catalogRef = useRef(null);
   const t = translations[lang];
+
+  useEffect(() => {
+    localStorage.setItem("texnodeus_products_v1", JSON.stringify(products));
+  }, [products]);
+
+  useEffect(() => {
+    localStorage.setItem("texnodeus_orders_v1", JSON.stringify(orders));
+  }, [orders]);
+
+  useEffect(() => {
+    if (currentUser) {
+      localStorage.setItem("texnodeus_session_v1", JSON.stringify(currentUser));
+    } else {
+      localStorage.removeItem("texnodeus_session_v1");
+    }
+  }, [currentUser]);
+
+  const handleLoginSuccess = (user) => {
+    setCurrentUser(user);
+    if (user.role === "admin") {
+      setActivePage("admin");
+    }
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    if (activePage === "admin") {
+      setActivePage("home");
+    }
+  };
+
+  const handleAddProduct = (newProd) => {
+    setProducts((prev) => [newProd, ...prev]);
+  };
+
+  const handleUpdateProduct = (updatedProd) => {
+    setProducts((prev) => prev.map((p) => (p.id === updatedProd.id ? updatedProd : p)));
+  };
+
+  const handleDeleteProduct = (id) => {
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const handleResetProducts = () => {
+    setProducts(initialProducts);
+  };
+
+  const handleOrderPlaced = (newOrder) => {
+    setOrders((prev) => [newOrder, ...prev]);
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -164,6 +245,24 @@ export default function App() {
   };
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
+
+  if (activePage === "admin" && currentUser?.role === "admin") {
+    return (
+      <AdminPanel
+        t={t}
+        lang={lang}
+        products={products}
+        orders={orders}
+        onAddProduct={handleAddProduct}
+        onUpdateProduct={handleUpdateProduct}
+        onDeleteProduct={handleDeleteProduct}
+        onResetProducts={handleResetProducts}
+        onBackToStore={() => setActivePage("home")}
+        onLogout={handleLogout}
+        formatPrice={formatPrice}
+      />
+    );
+  }
 
   const renderCatalogBlock = () => (
     <section className="catalog-section" ref={catalogRef}>
@@ -301,6 +400,9 @@ export default function App() {
           catalogRef.current?.scrollIntoView({ behavior: "smooth" });
         }}
         formatPrice={formatPrice}
+        currentUser={currentUser}
+        onOpenAuth={() => setAuthOpen(true)}
+        onLogout={handleLogout}
       />
 
       <main>
@@ -515,7 +617,15 @@ export default function App() {
         onUpdateQty={updateCartQty}
         onRemove={removeFromCart}
         onClearCart={() => setCart([])}
+        onOrderPlaced={handleOrderPlaced}
         formatPrice={formatPrice}
+      />
+
+      <AuthModal
+        isOpen={authOpen}
+        onClose={() => setAuthOpen(false)}
+        t={t}
+        onLoginSuccess={handleLoginSuccess}
       />
     </div>
   );

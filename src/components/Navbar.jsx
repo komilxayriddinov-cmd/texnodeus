@@ -9,6 +9,9 @@ import {
   Snowflake,
   Sparkles,
   LayoutGrid,
+  User,
+  ShieldCheck,
+  LogOut,
 } from "lucide-react";
 import Garland from "./Garland";
 
@@ -36,6 +39,9 @@ export default function Navbar({
   showOnlyFavs,
   toggleShowFavs,
   formatPrice,
+  currentUser,
+  onOpenAuth,
+  onLogout,
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const searchRef = useRef(null);
@@ -197,6 +203,31 @@ export default function Navbar({
               <span className="hide-mobile">{t.cart}</span>
               {cartCount > 0 && <span className="badge-count">{cartCount}</span>}
             </button>
+
+            {!currentUser ? (
+              <button className="icon-pill-btn" onClick={onOpenAuth}>
+                <User size={17} />
+                <span className="hide-mobile">{t.auth.loginBtnNav}</span>
+              </button>
+            ) : currentUser.role === "admin" ? (
+              <button
+                className="icon-pill-btn active"
+                onClick={() => onNavigate("admin")}
+              >
+                <ShieldCheck size={17} />
+                <span className="hide-mobile">{t.auth.adminPanelBtn}</span>
+              </button>
+            ) : (
+              <button
+                className="icon-pill-btn"
+                onClick={onLogout}
+                title={t.auth.logout}
+              >
+                <User size={17} />
+                <span className="hide-mobile">{currentUser.name}</span>
+                <LogOut size={14} />
+              </button>
+            )}
           </div>
         </div>
 
