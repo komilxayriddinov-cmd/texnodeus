@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X, Lock, User, LogIn, ShieldCheck } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function AuthModal({ isOpen, onClose, t, onLoginSuccess }) {
   const [mode, setMode] = useState("login"); // 'login' | 'register'
@@ -7,8 +8,6 @@ export default function AuthModal({ isOpen, onClose, t, onLoginSuccess }) {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [error, setError] = useState("");
-
-  if (!isOpen) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -63,12 +62,24 @@ export default function AuthModal({ isOpen, onClose, t, onLoginSuccess }) {
   };
 
   return (
-    <div className="backdrop" onClick={onClose}>
-      <div
-        className="modal-card"
-        style={{ maxWidth: "430px", padding: "28px" }}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          className="backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            className="modal-card"
+            style={{ maxWidth: "430px", padding: "28px" }}
+            initial={{ opacity: 0, scale: 0.92, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 12 }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            onClick={(e) => e.stopPropagation()}
+          >
         <button className="modal-close" onClick={onClose} aria-label={t.close}>
           <X size={18} />
         </button>
@@ -160,7 +171,9 @@ export default function AuthModal({ isOpen, onClose, t, onLoginSuccess }) {
             <span>{mode === "login" ? t.auth.loginBtn : t.auth.registerBtn}</span>
           </button>
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

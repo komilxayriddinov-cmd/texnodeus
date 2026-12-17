@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X, Star, ShieldCheck, ShoppingCart, Check } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function ProductModal({
   product,
@@ -12,13 +13,26 @@ export default function ProductModal({
 }) {
   const [months, setMonths] = useState(12);
 
-  if (!product) return null;
-
-  const monthly = Math.round(product.price / months);
+  const monthly = product ? Math.round(product.price / months) : 0;
 
   return (
-    <div className="backdrop" onClick={onClose}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+    <AnimatePresence>
+      {product && (
+        <motion.div
+          className="backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            className="modal-card"
+            initial={{ opacity: 0, scale: 0.92, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 12 }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            onClick={(e) => e.stopPropagation()}
+          >
         <button className="modal-close" onClick={onClose} aria-label={t.close}>
           <X size={19} />
         </button>
@@ -101,18 +115,22 @@ export default function ProductModal({
                 </div>
               </div>
 
-              <button
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.96 }}
                 className={`add-cart-btn ${inCart ? "in-cart" : ""}`}
                 style={{ padding: "14px 24px", fontSize: "15px" }}
                 onClick={() => onAddToCart(product)}
               >
                 {inCart ? <Check size={18} /> : <ShoppingCart size={18} />}
                 <span>{inCart ? t.addedToCart : t.addToCart}</span>
-              </button>
+              </motion.button>
             </div>
           </div>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

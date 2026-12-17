@@ -9,6 +9,7 @@ import {
   Coffee,
   Headphones,
 } from "lucide-react";
+import { motion } from "framer-motion";
 
 const CATEGORY_ITEMS = [
   { id: "all", icon: LayoutGrid },
@@ -27,9 +28,14 @@ export default function CategoriesBar({ t, activeCategory, onSelectCategory }) {
     <section className="categories-section">
       <div className="container">
         <div className="categories-grid categories-grid-9">
-          {CATEGORY_ITEMS.map(({ id, icon: Icon }) => (
-            <button
+          {CATEGORY_ITEMS.map(({ id, icon: Icon }, idx) => (
+            <motion.button
               key={id}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: idx * 0.03 }}
+              whileHover={{ y: -4, scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
               className={`category-card ${activeCategory === id ? "active" : ""}`}
               onClick={() => onSelectCategory(id)}
             >
@@ -37,7 +43,7 @@ export default function CategoriesBar({ t, activeCategory, onSelectCategory }) {
                 <Icon size={20} />
               </div>
               <span className="category-name">{t.categories[id]}</span>
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>

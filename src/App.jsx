@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ShieldCheck,
   Truck,
@@ -391,9 +392,10 @@ export default function App() {
         ) : (
           <>
             <div className="products-grid">
-              {paginatedProducts.map((product) => (
+              {paginatedProducts.map((product, idx) => (
                 <ProductCard
                   key={product.id}
+                  index={idx}
                   product={product}
                   lang={lang}
                   t={t}
@@ -482,173 +484,220 @@ export default function App() {
       />
 
       <main>
-        {activePage === "home" && (
-          <>
-            <HeroSection
-              t={t}
-              onSelectCategory={handleSelectCategory}
-              onNavigate={handleNavigate}
-            />
-            <CategoriesBar
-              t={t}
-              activeCategory={activeCategory}
-              onSelectCategory={handleSelectCategory}
-            />
-            {renderCatalogBlock()}
-          </>
-        )}
-
-        {activePage === "catalog" && (
-          <>
-            <CategoriesBar
-              t={t}
-              activeCategory={activeCategory}
-              onSelectCategory={handleSelectCategory}
-            />
-            {renderCatalogBlock()}
-          </>
-        )}
-
-        {activePage === "deals" && (
-          <section className="page-section">
-            <div className="container">
-              <div className="page-banner">
-                <h1>{t.dealsPage.title}</h1>
-                <p>{t.dealsPage.subtitle}</p>
-              </div>
-
-              <div className="promo-highlight-box">
-                <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-                  <Tag size={28} color="var(--accent)" />
-                  <div>
-                    <h3 style={{ fontSize: "17px", fontWeight: 800 }}>
-                      {t.dealsPage.promoBannerTitle}
-                    </h3>
-                    <p style={{ fontSize: "13.5px", color: "var(--text-secondary)" }}>
-                      {t.dealsPage.promoBannerDesc}
-                    </p>
-                  </div>
-                </div>
-                <span className="side-deal-tag" style={{ margin: 0, fontSize: "14px" }}>
-                  TEXNO2026
-                </span>
-              </div>
-
+        <AnimatePresence mode="wait">
+          {activePage === "home" && (
+            <motion.div
+              key="page-home"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25 }}
+            >
+              <HeroSection
+                t={t}
+                onSelectCategory={handleSelectCategory}
+                onNavigate={handleNavigate}
+              />
+              <CategoriesBar
+                t={t}
+                activeCategory={activeCategory}
+                onSelectCategory={handleSelectCategory}
+              />
               {renderCatalogBlock()}
-            </div>
-          </section>
-        )}
+            </motion.div>
+          )}
 
-        {activePage === "installment" && (
-          <section className="page-section">
-            <div className="container">
-              <div className="page-banner">
-                <h1>{t.installmentPage.title}</h1>
-                <p>{t.installmentPage.subtitle}</p>
-              </div>
+          {activePage === "catalog" && (
+            <motion.div
+              key="page-catalog"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25 }}
+            >
+              <CategoriesBar
+                t={t}
+                activeCategory={activeCategory}
+                onSelectCategory={handleSelectCategory}
+              />
+              {renderCatalogBlock()}
+            </motion.div>
+          )}
 
-              <div className="calc-grid">
-                <div className="calc-card">
-                  <h3 style={{ fontSize: "20px", fontWeight: 800, marginBottom: "16px" }}>
-                    {t.installmentPage.calcTitle}
-                  </h3>
-                  <label style={{ display: "block", fontSize: "13px", fontWeight: 700, marginBottom: "6px" }}>
-                    {t.installmentPage.amountLabel}: {formatPrice(calcAmount)} {t.currency}
-                  </label>
-                  <input
-                    type="range"
-                    min="1500000"
-                    max="25000000"
-                    step="500000"
-                    value={calcAmount}
-                    onChange={(e) => setCalcAmount(Number(e.target.value))}
-                    style={{ width: "100%", marginBottom: "18px", accentColor: "var(--accent)" }}
-                  />
+          {activePage === "deals" && (
+            <motion.section
+              key="page-deals"
+              className="page-section"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25 }}
+            >
+              <div className="container">
+                <div className="page-banner">
+                  <h1>{t.dealsPage.title}</h1>
+                  <p>{t.dealsPage.subtitle}</p>
+                </div>
 
-                  <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "8px" }}>
-                    {t.installmentPage.periodLabel}
+                <div className="promo-highlight-box">
+                  <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+                    <Tag size={28} color="var(--accent)" />
+                    <div>
+                      <h3 style={{ fontSize: "17px", fontWeight: 800 }}>
+                        {t.dealsPage.promoBannerTitle}
+                      </h3>
+                      <p style={{ fontSize: "13.5px", color: "var(--text-secondary)" }}>
+                        {t.dealsPage.promoBannerDesc}
+                      </p>
+                    </div>
                   </div>
-                  <div className="installment-tabs" style={{ marginBottom: "20px" }}>
-                    {[3, 6, 12].map((m) => (
-                      <button
-                        key={m}
-                        className={`installment-tab ${calcMonths === m ? "active" : ""}`}
-                        onClick={() => setCalcMonths(m)}
+                  <span className="side-deal-tag" style={{ margin: 0, fontSize: "14px" }}>
+                    TEXNO2026
+                  </span>
+                </div>
+
+                {renderCatalogBlock()}
+              </div>
+            </motion.section>
+          )}
+
+          {activePage === "installment" && (
+            <motion.section
+              key="page-installment"
+              className="page-section"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25 }}
+            >
+              <div className="container">
+                <div className="page-banner">
+                  <h1>{t.installmentPage.title}</h1>
+                  <p>{t.installmentPage.subtitle}</p>
+                </div>
+
+                <div className="calc-grid">
+                  <div className="calc-card">
+                    <h3 style={{ fontSize: "20px", fontWeight: 800, marginBottom: "16px" }}>
+                      {t.installmentPage.calcTitle}
+                    </h3>
+                    <label style={{ display: "block", fontSize: "13px", fontWeight: 700, marginBottom: "6px" }}>
+                      {t.installmentPage.amountLabel}: {formatPrice(calcAmount)} {t.currency}
+                    </label>
+                    <input
+                      type="range"
+                      min="1500000"
+                      max="25000000"
+                      step="500000"
+                      value={calcAmount}
+                      onChange={(e) => setCalcAmount(Number(e.target.value))}
+                      style={{ width: "100%", marginBottom: "18px", accentColor: "var(--accent)" }}
+                    />
+
+                    <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "8px" }}>
+                      {t.installmentPage.periodLabel}
+                    </div>
+                    <div className="installment-tabs" style={{ marginBottom: "20px" }}>
+                      {[3, 6, 12].map((m) => (
+                        <button
+                          key={m}
+                          className={`installment-tab ${calcMonths === m ? "active" : ""}`}
+                          onClick={() => setCalcMonths(m)}
+                        >
+                          {m} {t.monthLabel}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div style={{ background: "var(--bg-surface-2)", padding: "18px", borderRadius: "14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span style={{ fontWeight: 700 }}>{t.installmentPage.monthlyResult}:</span>
+                      <span style={{ fontSize: "22px", fontWeight: 800, color: "var(--success)" }}>
+                        {formatPrice(Math.round(calcAmount / calcMonths))} {t.currency}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="steps-stack">
+                    {t.installmentPage.steps.map((st, idx) => (
+                      <motion.div
+                        key={idx}
+                        whileHover={{ x: 4 }}
+                        className="step-card"
                       >
-                        {m} {t.monthLabel}
-                      </button>
+                        <h4 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>
+                          {st.title}
+                        </h4>
+                        <p style={{ fontSize: "14px", color: "var(--text-secondary)" }}>{st.desc}</p>
+                      </motion.div>
                     ))}
                   </div>
+                </div>
+              </div>
+            </motion.section>
+          )}
 
-                  <div style={{ background: "var(--bg-surface-2)", padding: "18px", borderRadius: "14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ fontWeight: 700 }}>{t.installmentPage.monthlyResult}:</span>
-                    <span style={{ fontSize: "22px", fontWeight: 800, color: "var(--success)" }}>
-                      {formatPrice(Math.round(calcAmount / calcMonths))} {t.currency}
-                    </span>
-                  </div>
+          {activePage === "about" && (
+            <motion.section
+              key="page-about"
+              className="page-section"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25 }}
+            >
+              <div className="container">
+                <div className="page-banner">
+                  <h1>{t.aboutPage.title}</h1>
+                  <p>{t.aboutPage.subtitle}</p>
                 </div>
 
-                <div className="steps-stack">
-                  {t.installmentPage.steps.map((st, idx) => (
-                    <div key={idx} className="step-card">
-                      <h4 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>
-                        {st.title}
+                <div className="calc-card" style={{ marginBottom: "24px" }}>
+                  <p style={{ fontSize: "16px", lineHeight: 1.7 }}>{t.aboutPage.story}</p>
+                </div>
+
+                <div className="about-stats-grid">
+                  {t.aboutPage.stats.map((st, idx) => (
+                    <motion.div
+                      key={idx}
+                      whileHover={{ y: -4 }}
+                      className="stat-card"
+                    >
+                      <div className="stat-val">{st.value}</div>
+                      <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-secondary)" }}>
+                        {st.label}
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+
+                <h3 style={{ fontSize: "22px", fontWeight: 800, marginBottom: "16px" }}>
+                  {t.aboutPage.branchesTitle}
+                </h3>
+                <div className="branches-grid">
+                  {t.aboutPage.branches.map((br, idx) => (
+                    <motion.div
+                      key={idx}
+                      whileHover={{ y: -4 }}
+                      className="step-card"
+                    >
+                      <h4 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "8px" }}>
+                        {br.city}
                       </h4>
-                      <p style={{ fontSize: "14px", color: "var(--text-secondary)" }}>{st.desc}</p>
-                    </div>
+                      <p style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13.5px", color: "var(--text-secondary)", marginBottom: "4px" }}>
+                        <MapPin size={15} color="var(--accent)" />
+                        {br.addr}
+                      </p>
+                      <p style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13.5px", color: "var(--text-secondary)" }}>
+                        <Clock size={15} color="var(--accent)" />
+                        {br.hours}
+                      </p>
+                    </motion.div>
                   ))}
                 </div>
               </div>
-            </div>
-          </section>
-        )}
-
-        {activePage === "about" && (
-          <section className="page-section">
-            <div className="container">
-              <div className="page-banner">
-                <h1>{t.aboutPage.title}</h1>
-                <p>{t.aboutPage.subtitle}</p>
-              </div>
-
-              <div className="calc-card" style={{ marginBottom: "24px" }}>
-                <p style={{ fontSize: "16px", lineHeight: 1.7 }}>{t.aboutPage.story}</p>
-              </div>
-
-              <div className="about-stats-grid">
-                {t.aboutPage.stats.map((st, idx) => (
-                  <div key={idx} className="stat-card">
-                    <div className="stat-val">{st.value}</div>
-                    <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-secondary)" }}>
-                      {st.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <h3 style={{ fontSize: "22px", fontWeight: 800, marginBottom: "16px" }}>
-                {t.aboutPage.branchesTitle}
-              </h3>
-              <div className="branches-grid">
-                {t.aboutPage.branches.map((br, idx) => (
-                  <div key={idx} className="step-card">
-                    <h4 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "8px" }}>
-                      {br.city}
-                    </h4>
-                    <p style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13.5px", color: "var(--text-secondary)", marginBottom: "4px" }}>
-                      <MapPin size={15} color="var(--accent)" />
-                      {br.addr}
-                    </p>
-                    <p style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13.5px", color: "var(--text-secondary)" }}>
-                      <Clock size={15} color="var(--accent)" />
-                      {br.hours}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
+            </motion.section>
+          )}
+        </AnimatePresence>
 
         <section className="benefits-section">
           <div className="container">
@@ -656,7 +705,15 @@ export default function App() {
               {t.benefits.map((b, idx) => {
                 const Icon = BENEFIT_ICONS[idx];
                 return (
-                  <div key={idx} className="benefit-card">
+                  <motion.div
+                    key={idx}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.35, delay: idx * 0.06 }}
+                    whileHover={{ y: -4 }}
+                    className="benefit-card"
+                  >
                     <div className="benefit-icon">
                       <Icon size={22} />
                     </div>
@@ -664,7 +721,7 @@ export default function App() {
                       <h4 className="benefit-title">{b.title}</h4>
                       <p className="benefit-desc">{b.desc}</p>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>

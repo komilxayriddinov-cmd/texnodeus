@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X, Plus, Minus, Trash2, ShoppingBag, CheckCircle2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function CartDrawer({
   isOpen,
@@ -19,8 +20,6 @@ export default function CartDrawer({
   const [checkoutMode, setCheckoutMode] = useState(false);
   const [orderDone, setOrderDone] = useState(false);
   const [formData, setFormData] = useState({ name: "", phone: "", address: "" });
-
-  if (!isOpen) return null;
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   const discount = promoApplied ? Math.round(subtotal * 0.05) : 0;
@@ -60,8 +59,23 @@ export default function CartDrawer({
   };
 
   return (
-    <div className="drawer-backdrop" onClick={handleResetAndClose}>
-      <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          className="drawer-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={handleResetAndClose}
+        >
+          <motion.div
+            className="drawer-panel"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 360, damping: 34 }}
+            onClick={(e) => e.stopPropagation()}
+          >
         <div className="drawer-header">
           <h3 style={{ fontSize: "19px", fontWeight: 800 }}>{t.cartTitle}</h3>
           <button
@@ -222,7 +236,9 @@ export default function CartDrawer({
             </div>
           </>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

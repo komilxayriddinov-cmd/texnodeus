@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const SLIDE_IMAGES = [
   "/images/iphone-16-pro-max.jpg",
@@ -25,25 +26,49 @@ export default function HeroSection({ t, onSelectCategory, onNavigate }) {
       <div className="container">
         <div className="hero-grid">
           <div className="hero-slider">
-            <div className="hero-content">
-              <div className="hero-badge">
-                <Sparkles size={14} />
-                <span>{activeSlide.badge}</span>
-              </div>
-              <h1 className="hero-title">{activeSlide.title}</h1>
-              <p className="hero-subtitle">{activeSlide.subtitle}</p>
-              <button
-                className="hero-cta"
-                onClick={() => onSelectCategory(activeSlide.category)}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`content-${current}`}
+                className="hero-content"
+                initial={{ opacity: 0, x: -24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 24 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               >
-                <span>{activeSlide.cta}</span>
-                <ArrowRight size={17} />
-              </button>
-            </div>
+                <div className="hero-badge">
+                  <Sparkles size={14} />
+                  <span>{activeSlide.badge}</span>
+                </div>
+                <h1 className="hero-title">{activeSlide.title}</h1>
+                <p className="hero-subtitle">{activeSlide.subtitle}</p>
+                <motion.button
+                  whileHover={{ scale: 1.03, y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="hero-cta"
+                  onClick={() => onSelectCategory(activeSlide.category)}
+                >
+                  <span>{activeSlide.cta}</span>
+                  <ArrowRight size={17} />
+                </motion.button>
+              </motion.div>
+            </AnimatePresence>
 
-            <div className="hero-visual">
-              <img src={SLIDE_IMAGES[current]} alt={activeSlide.title} />
-            </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`visual-${current}`}
+                className="hero-visual"
+                initial={{ opacity: 0, scale: 0.88, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: [0, -8, 0] }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{
+                  opacity: { duration: 0.35 },
+                  scale: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+                  y: { repeat: Infinity, duration: 4.2, ease: "easeInOut" },
+                }}
+              >
+                <img src={SLIDE_IMAGES[current]} alt={activeSlide.title} />
+              </motion.div>
+            </AnimatePresence>
 
             <div className="hero-dots">
               {slides.map((_, idx) => (
@@ -57,7 +82,9 @@ export default function HeroSection({ t, onSelectCategory, onNavigate }) {
             </div>
 
             <div className="hero-arrows">
-              <button
+              <motion.button
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
                 className="hero-arrow-btn"
                 onClick={() =>
                   setCurrent((prev) => (prev - 1 + slides.length) % slides.length)
@@ -65,21 +92,26 @@ export default function HeroSection({ t, onSelectCategory, onNavigate }) {
                 aria-label="Previous slide"
               >
                 <ChevronLeft size={18} />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
                 className="hero-arrow-btn"
                 onClick={() => setCurrent((prev) => (prev + 1) % slides.length)}
                 aria-label="Next slide"
               >
                 <ChevronRight size={18} />
-              </button>
+              </motion.button>
             </div>
           </div>
 
           <div className="hero-side-cards">
             {t.sideDeals.map((deal, idx) => (
-              <button
+              <motion.button
                 key={idx}
+                whileHover={{ y: -4, scale: 1.01 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 360, damping: 24 }}
                 className="side-deal-card"
                 style={{ textAlign: "left" }}
                 onClick={() => onNavigate(deal.page || "catalog")}
@@ -89,7 +121,7 @@ export default function HeroSection({ t, onSelectCategory, onNavigate }) {
                   <h3 className="side-deal-title">{deal.title}</h3>
                 </div>
                 <p className="side-deal-desc">{deal.desc}</p>
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
