@@ -197,7 +197,7 @@ export default function App() {
 
   const handleOrderPlaced = async (newOrder) => {
     setOrders((prev) => [newOrder, ...prev]);
-    sendOrderToTelegram(newOrder);
+    await sendOrderToTelegram(newOrder);
     if (isSupabaseConfigured) {
       await supabase.from("orders").insert({
         id: newOrder.id,

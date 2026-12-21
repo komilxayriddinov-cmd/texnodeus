@@ -15,8 +15,6 @@ function formatNum(num) {
 }
 
 export async function sendOrderToTelegram(order) {
-  if (!TG_BOT_TOKEN || !TG_CHAT_ID) return false;
-
   const itemsLines = (order.items || [])
     .map(
       (item, idx) =>
@@ -40,6 +38,19 @@ export async function sendOrderToTelegram(order) {
     .filter(Boolean)
     .join("\n");
 
+  // 1. Try Vercel Serverless Function first (bypasses client ISP blocks)
+  try {
+    const apiRes = await fetch("/api/order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    if (apiRes.ok) return true;
+  } catch {
+    // Fallback below if running locally without Vercel functions
+  }
+
+  // 2. Fallback to direct Telegram Bot API
   try {
     const res = await fetch(
       `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`,
