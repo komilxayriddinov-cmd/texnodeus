@@ -19,6 +19,7 @@ import {
   mapRowToProduct,
   mapProductToRow,
 } from "./lib/supabase";
+import { sendOrderToTelegram } from "./lib/telegram";
 import SnowfallCanvas from "./components/SnowfallCanvas";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
@@ -196,6 +197,7 @@ export default function App() {
 
   const handleOrderPlaced = async (newOrder) => {
     setOrders((prev) => [newOrder, ...prev]);
+    sendOrderToTelegram(newOrder);
     if (isSupabaseConfigured) {
       await supabase.from("orders").insert({
         id: newOrder.id,

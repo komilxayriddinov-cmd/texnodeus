@@ -45,7 +45,13 @@ export default function CartDrawer({
         address: formData.address,
         total,
         itemsCount: cart.reduce((s, i) => s + i.qty, 0),
-        date: new Date().toLocaleDateString(),
+        items: cart.map((i) => ({
+          id: i.id,
+          name: i.name[lang] || i.name.uz,
+          qty: i.qty,
+          price: i.price,
+        })),
+        date: new Date().toLocaleString(),
       });
     }
     setOrderDone(true);
