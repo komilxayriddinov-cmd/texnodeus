@@ -41,7 +41,6 @@ export default function App() {
   const [lang, setLang] = useState("uz");
   const [theme, setTheme] = useState("dark");
   const [snowEnabled, setSnowEnabled] = useState(true);
-  const [garlandEnabled, setGarlandEnabled] = useState(true);
 
   const [activePage, setActivePage] = useState("home");
   const [activeCategory, setActiveCategory] = useState("all");
@@ -458,10 +457,9 @@ export default function App() {
         toggleTheme={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
         snowEnabled={snowEnabled}
         toggleSnow={() => setSnowEnabled((prev) => !prev)}
-        garlandEnabled={garlandEnabled}
-        toggleGarland={() => setGarlandEnabled((prev) => !prev)}
         activePage={activePage}
         onNavigate={handleNavigate}
+        onSelectCategory={handleSelectCategory}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         products={products}
