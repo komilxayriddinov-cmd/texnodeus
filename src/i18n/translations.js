@@ -25,6 +25,8 @@ export const translations = {
     addToCart: "Savatga",
     addedToCart: "Savatda",
     quickView: "Batafsil",
+    heroLearnMore: "Batafsil",
+    heroBuyNow: "Sotib olish",
     allCategories: "Barchasi",
     categories: {
       all: "Barcha mahsulotlar",
@@ -262,6 +264,8 @@ export const translations = {
     addToCart: "В корзину",
     addedToCart: "В корзине",
     quickView: "Подробнее",
+    heroLearnMore: "Подробнее",
+    heroBuyNow: "Купить",
     allCategories: "Все",
     categories: {
       all: "Все товары",

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const SLIDE_IMAGES = [
@@ -41,15 +41,25 @@ export default function HeroSection({ t, onSelectCategory, onNavigate }) {
                 </div>
                 <h1 className="hero-title">{activeSlide.title}</h1>
                 <p className="hero-subtitle">{activeSlide.subtitle}</p>
-                <motion.button
-                  whileHover={{ scale: 1.03, y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="hero-cta"
-                  onClick={() => onSelectCategory(activeSlide.category)}
-                >
-                  <span>{activeSlide.cta}</span>
-                  <ArrowRight size={17} />
-                </motion.button>
+                <div className="hero-actions">
+                  <motion.button
+                    whileTap={{ scale: 0.96 }}
+                    className="hero-link-btn primary"
+                    onClick={() => onSelectCategory(activeSlide.category)}
+                  >
+                    <span>{t.heroLearnMore}</span>
+                    <ChevronRight size={17} strokeWidth={2} />
+                  </motion.button>
+
+                  <motion.button
+                    whileTap={{ scale: 0.96 }}
+                    className="hero-link-btn"
+                    onClick={() => onNavigate("catalog")}
+                  >
+                    <span>{t.heroBuyNow}</span>
+                    <ChevronRight size={17} strokeWidth={2} />
+                  </motion.button>
+                </div>
               </motion.div>
             </AnimatePresence>
 
