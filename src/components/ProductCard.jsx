@@ -1,5 +1,6 @@
 import { Heart, ShoppingCart, Star, Check } from "lucide-react";
 import { motion } from "framer-motion";
+import MagneticButton from "./MagneticButton";
 
 export default function ProductCard({
   product,
@@ -84,15 +85,14 @@ export default function ProductCard({
           </div>
         </div>
 
-        <motion.button
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.94 }}
+        <MagneticButton
+          strength={0.22}
           className={`add-cart-btn ${inCart ? "in-cart" : ""}`}
           onClick={() => onAddToCart(product)}
         >
           {inCart ? <Check size={16} /> : <ShoppingCart size={16} />}
           <span>{inCart ? t.addedToCart : t.addToCart}</span>
-        </motion.button>
+        </MagneticButton>
       </div>
     </motion.article>
   );

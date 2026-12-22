@@ -2262,3 +2262,23 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Admin Analytics Charts */
+.admin-charts-row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 20px;
+}
+
+.admin-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 1100px) {
+  .admin-charts-row {
+    grid-template-columns: 1fr;
+  }
+}
