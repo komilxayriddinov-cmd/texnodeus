@@ -17,8 +17,8 @@ export default function AuthModal({ isOpen, onClose, t, onLoginSuccess }) {
     const cleanPass = password.trim();
 
     if (mode === "login") {
-      if (cleanUser === "texnodeus" && cleanPass === "texno123") {
-        onLoginSuccess({ username: "texnodeus", name: "Admin", role: "admin" });
+      if (cleanUser === "salom" && cleanPass === "000") {
+        onLoginSuccess({ username: "salom", name: "Admin", role: "admin" });
         setUsername("");
         setPassword("");
         onClose();
@@ -42,7 +42,7 @@ export default function AuthModal({ isOpen, onClose, t, onLoginSuccess }) {
         setError(t.auth.fillAll);
         return;
       }
-      if (cleanUser === "texnodeus") {
+      if (cleanUser === "salom") {
         setError(t.auth.reservedLogin);
         return;
       }
